@@ -1,5 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useLocation } from "react-router-dom"
+import LoanSimulator from "./simulator"
 
 function Result() {
   const location = useLocation()
@@ -7,11 +8,14 @@ function Result() {
 
   if (!result) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>No result available</CardTitle>
-        </CardHeader>
-      </Card>
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>No result available</CardTitle>
+          </CardHeader>
+        </Card>
+        <LoanSimulator />
+      </div>
     )
   }
 
