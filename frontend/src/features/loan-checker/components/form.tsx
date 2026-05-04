@@ -8,7 +8,7 @@ import { Calculator, Briefcase, CircleDollarSign, WalletCards, Banknote, FileTex
 import type { LoanData } from "@/types/LoanData";
 import { db } from "@/config/firebase"
 import { collection, addDoc } from "firebase/firestore";
-import { calculateEligibility } from "../utils/calculateEligibility";
+import { getRecommendedBanks } from "../utils/calculateEligibility";
 import { useNavigate } from "react-router-dom";
 
 
@@ -39,7 +39,7 @@ export default function LoanForm() {
         e.preventDefault()
 
         // 1. Calculate the result first
-        const eligibilityResult = calculateEligibility(formData);
+        const eligibilityResult = getRecommendedBanks(formData);
 
         try {
             const docRef = await addDoc(collection(db, "loanRequests"), {
@@ -201,9 +201,9 @@ export default function LoanForm() {
                         <div className="pt-6">
                             <Button
                                 type="submit"
-                                className="w-full h-14 text-lg font-bold text-white transition-all bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-md hover:shadow-xl hover:-translate-y-1 rounded-xl"
+                                className="w-full h-14 text-lg font-bold text-white transition-all bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-md hover:shadow-xl hover:-translate-y-1 rounded-xl cursor-pointer"
                             >
-                                Submit Application
+                                AI Analyst
                                 <Send className="w-5 h-5 ml-2" />
                             </Button>
                         </div>

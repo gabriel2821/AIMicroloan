@@ -11,18 +11,18 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { Calculator, LayoutDashboard, Settings, User } from "lucide-react"
+import { useLocation, Link } from "react-router-dom"
 
 const items = [
   {
     title: "Dashboard",
-    url: "#",
+    url: "/dashboard",
     icon: LayoutDashboard,
   },
   {
     title: "Loan Checker",
     url: "/",
     icon: Calculator,
-    isActive: true,
   },
   {
     title: "Profile",
@@ -37,6 +37,8 @@ const items = [
 ]
 
 export function AppSidebar() {
+  const location = useLocation();
+
   return (
     <Sidebar collapsible="icon" className="border-r border-slate-200 dark:border-slate-800">
       <SidebarHeader className="group-data-[collapsible=icon]:p-2 p-6 transition-all">
@@ -50,14 +52,19 @@ export function AppSidebar() {
           <SidebarGroupLabel className="text-slate-500">Menu</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton render={<a href={item.url} />} isActive={item.isActive} tooltip={item.title}>
-                    <item.icon className="h-4 w-4 shrink-0" />
-                    <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {items.map((item) => {
+                // Check if the current path matches the item URL
+                const isActive = location.pathname === item.url;
+
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton render={<Link to={item.url} />} isActive={isActive} tooltip={item.title}>
+                      <item.icon className="h-4 w-4 shrink-0" />
+                      <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

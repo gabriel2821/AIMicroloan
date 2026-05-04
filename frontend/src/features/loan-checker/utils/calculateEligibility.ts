@@ -1,4 +1,5 @@
 import type { LoanData } from "@/types/LoanData";
+import bankData from "@/data/bank";
 
 export const calculateEligibility = (data: LoanData) => {
   const monthlyIncome = parseFloat(data.monthlyIncome) || 0;
@@ -30,14 +31,46 @@ export const calculateEligibility = (data: LoanData) => {
   else if (lti > 0.15) score -= 15;
 
   // Determine status
-  let status: "Approved" | "Review" | "Rejected" = "Rejected";
-  if (score >= 70) status = "Approved";
-  else if (score >= 40) status = "Review";
+  let status: "Eligible" | "Ineligible" = "Ineligible";
+  if (score >= 70) status = "Eligible";
 
   return {
     score,
     status,
     dti: dti.toFixed(2),
     disposableIncome: disposableIncome.toFixed(2),
+  };
+};
+
+export const getRecommendedBanks = (data: LoanData) => {
+  // 1. Run your existing eligibility check
+  const eligibility = calculateEligibility(data);
+  const requestedAmount = parseFloat(data.loanAmountRequested) || 0;
+
+  // 2. If the score is too low, return no banks
+  if (eligibility.status === "Ineligible") {
+    return {
+      eligibility,
+      recommendations: [],
+    };
+  }
+
+  // 3. Filter the bank array based on user requirements
+  const recommendations = bankData.filter((b: any) => {
+    return (
+      requestedAmount >= b.minLoanAmount &&
+      requestedAmount <= b.maxLoanAmount &&
+      b.isActive
+    );
+  });
+
+  // 4. Sort recommendations by lowest interest rate
+  const sortedRecommendations = recommendations.sort(
+    (a, b) => a.interestRate - b.interestRate,
+  );
+
+  return {
+    eligibility,
+    recommendations: sortedRecommendations,
   };
 };
