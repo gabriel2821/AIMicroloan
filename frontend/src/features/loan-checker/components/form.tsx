@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Calculator, Briefcase, CircleDollarSign, WalletCards, Banknote, FileText, Send } from "lucide-react"
 import type { LoanData } from "@/types/LoanData";
-import { db } from "@/config/firebase"
+import { db, auth } from "@/config/firebase"
 import { collection, addDoc } from "firebase/firestore";
 import { getRecommendedBanks } from "../utils/calculateEligibility";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 
 const INITIAL_STATE: LoanData = {
@@ -41,9 +42,17 @@ export default function LoanForm() {
         // 1. Calculate the result first
         const eligibilityResult = getRecommendedBanks(formData);
 
+        // 2. Get current user
+        const user = auth.currentUser;
+        if (!user) {
+            toast.error("You must be logged in to submit a request");
+            return;
+        }
+
         try {
             const docRef = await addDoc(collection(db, "loanRequests"), {
                 ...formData,
+                userId: user.uid,
                 result: eligibilityResult,
                 createdAt: new Date()
             });

@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useEffect, useState } from "react"
-import { getDocs, collection } from "firebase/firestore"
-import { db } from "@/config/firebase"
+import { getDocs, collection, query, where } from "firebase/firestore"
+import { db, auth } from "@/config/firebase"
 import { FileText, CheckCircle, XCircle } from "lucide-react"
 
 export default function StateCard() {
@@ -10,8 +10,15 @@ export default function StateCard() {
 
     useEffect(() => {
         const fetchStats = async () => {
+            const user = auth.currentUser;
+            if (!user) return;
+
             try {
-                const querySnapshot = await getDocs(collection(db, 'loanRequests'))
+                const q = query(
+                    collection(db, 'loanRequests'),
+                    where('userId', '==', user.uid)
+                );
+                const querySnapshot = await getDocs(q)
                 let total = 0
                 let eligible = 0
                 let ineligible = 0

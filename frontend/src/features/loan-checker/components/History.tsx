@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useEffect, useState } from "react"
-import { getDocs, collection, query, orderBy } from "firebase/firestore"
-import { db } from "@/config/firebase"
+import { getDocs, collection, query, orderBy, where } from "firebase/firestore"
+import { db, auth } from "@/config/firebase"
 import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Eye } from "lucide-react"
@@ -22,9 +22,19 @@ function History() {
 
     useEffect(() => {
         const fetchHistory = async () => {
+            const user = auth.currentUser;
+            if (!user) {
+                setLoading(false);
+                return;
+            }
+
             try {
-                // 1. Create a query (optionally ordered by date)
-                const q = query(collection(db, 'loanRequests'), orderBy('createdAt', 'desc'));
+                // 1. Create a query filtered by the current user's ID
+                const q = query(
+                    collection(db, 'loanRequests'),
+                    where('userId', '==', user.uid),
+                    orderBy('createdAt', 'desc')
+                );
                 // 2. Execute the fetch
                 const querySnapshot = await getDocs(q);
 

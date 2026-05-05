@@ -10,18 +10,22 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { Calculator, LayoutDashboard, Settings, User } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Calculator, LayoutDashboard, LogOut, Settings, User } from "lucide-react"
 import { useLocation, Link } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
+import { logoutUser } from "@/features/auth/utils/utils";
+
 
 const items = [
   {
     title: "Dashboard",
-    url: "/dashboard",
+    url: "/",
     icon: LayoutDashboard,
   },
   {
     title: "Loan Checker",
-    url: "/",
+    url: "/loanChecker",
     icon: Calculator,
   },
   {
@@ -38,6 +42,12 @@ const items = [
 
 export function AppSidebar() {
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    logoutUser(navigate); // Pass it in!
+  }
+
 
   return (
     <Sidebar collapsible="icon" className="border-r border-slate-200 dark:border-slate-800">
@@ -70,7 +80,15 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="group-data-[collapsible=icon]:hidden p-4">
-        <div className="text-xs text-slate-500 text-center whitespace-nowrap">
+        <Button
+          variant="ghost"
+          className="w-full justify-start group-data-[collapsible=icon]:justify-center text-red-500 ..."
+          onClick={handleLogout}
+        >
+          <LogOut className="h-4 w-4 shrink-0" />
+          <span className="group-data-[collapsible=icon]:hidden ml-2">Logout</span>
+        </Button>
+        <div className="text-xs text-slate-500 text-center whitespace-nowrap cursor-pointer">
           © 2026 Microloan AI
         </div>
       </SidebarFooter>
