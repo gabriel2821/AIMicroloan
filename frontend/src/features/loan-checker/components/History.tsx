@@ -21,38 +21,36 @@ function History() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        const fetchHistory = async () => {
-            const user = auth.currentUser;
-            if (!user) {
+        const unsubscribe = auth.onAuthStateChanged((user) => {
+            if (user) {
+                fetchHistory(user.uid);
+            } else {
                 setLoading(false);
-                return;
+                setHistory([]);
             }
+        });
 
+        const fetchHistory = async (userId: string) => {
             try {
-                // 1. Create a query filtered by the current user's ID
                 const q = query(
                     collection(db, 'loanRequests'),
-                    where('userId', '==', user.uid),
+                    where('userId', '==', userId),
                     orderBy('createdAt', 'desc')
                 );
-                // 2. Execute the fetch
                 const querySnapshot = await getDocs(q);
-
-                // 3. Map the snapshot into an array 
                 const historyData = querySnapshot.docs.map(doc => ({
                     id: doc.id,
                     ...doc.data()
                 })) as LoanHistoryItem[];
                 setHistory(historyData);
-
             } catch (error) {
                 console.error("Error fetching history:", error);
             } finally {
                 setLoading(false);
             }
-        }
+        };
 
-        fetchHistory();
+        return () => unsubscribe();
     }, []);
 
     const handleReview = (resultData: any) => {

@@ -9,39 +9,45 @@ export default function StateCard() {
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        const fetchStats = async () => {
-            const user = auth.currentUser;
-            if (!user) return;
+        const unsubscribe = auth.onAuthStateChanged((user) => {
+            if (user) {
+                fetchStats(user.uid);
+            } else {
+                setLoading(false);
+                setStats({ total: 0, eligible: 0, ineligible: 0 });
+            }
+        });
 
+        const fetchStats = async (userId: string) => {
             try {
                 const q = query(
                     collection(db, 'loanRequests'),
-                    where('userId', '==', user.uid)
+                    where('userId', '==', userId)
                 );
-                const querySnapshot = await getDocs(q)
-                let total = 0
-                let eligible = 0
-                let ineligible = 0
+                const querySnapshot = await getDocs(q);
+                let total = 0;
+                let eligible = 0;
+                let ineligible = 0;
 
                 querySnapshot.forEach((doc) => {
-                    const data = doc.data()
-                    const status = data.result?.eligibility?.status || data.result?.status
+                    const data = doc.data();
+                    const status = data.result?.eligibility?.status || data.result?.status;
 
-                    total++
-                    if (status === 'Eligible') eligible++
-                    if (status === 'Ineligible') ineligible++
-                })
+                    total++;
+                    if (status === 'Eligible') eligible++;
+                    if (status === 'Ineligible') ineligible++;
+                });
 
-                setStats({ total, eligible, ineligible })
+                setStats({ total, eligible, ineligible });
             } catch (error) {
-                console.error("Error fetching stats:", error)
+                console.error("Error fetching stats:", error);
             } finally {
-                setLoading(false)
+                setLoading(false);
             }
-        }
+        };
 
-        fetchStats()
-    }, [])
+        return () => unsubscribe();
+    }, []);
 
     return (
         <div className="grid gap-4 md:grid-cols-3 mb-8 w-full">
@@ -51,7 +57,7 @@ export default function StateCard() {
                     <FileText className="h-5 w-5 text-blue-500" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-4xl font-black text-slate-800 dark:text-slate-100">{loading ? '-' : stats.total}</div>
+                    <div className="text-4xl font-black text-slate-800 dark:text-slate-100">{loading ? '0' : stats.total}</div>
                 </CardContent>
             </Card>
 
@@ -61,7 +67,7 @@ export default function StateCard() {
                     <CheckCircle className="h-5 w-5 text-emerald-500" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-4xl font-black text-emerald-600 dark:text-emerald-400">{loading ? '-' : stats.eligible}</div>
+                    <div className="text-4xl font-black text-emerald-600 dark:text-emerald-400">{loading ? '0' : stats.eligible}</div>
                 </CardContent>
             </Card>
 
@@ -71,7 +77,7 @@ export default function StateCard() {
                     <XCircle className="h-5 w-5 text-red-500" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-4xl font-black text-red-600 dark:text-red-400">{loading ? '-' : stats.ineligible}</div>
+                    <div className="text-4xl font-black text-red-600 dark:text-red-400">{loading ? '0' : stats.ineligible}</div>
                 </CardContent>
             </Card>
         </div>
