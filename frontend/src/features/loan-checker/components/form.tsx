@@ -59,8 +59,8 @@ export default function LoanForm() {
             setFormData(INITIAL_STATE)
             console.log("Document written with ID: ", docRef.id);
 
-            //navigate to result page and pass the formData
-            navigate("/result", { state: { result: eligibilityResult } });
+            //navigate to result page and pass the formData and result
+            navigate("/result", { state: { result: eligibilityResult, loanData: formData } });
 
         } catch (e) {
             console.error("Error adding document: ", e);

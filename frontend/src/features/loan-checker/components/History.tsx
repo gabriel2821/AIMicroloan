@@ -53,9 +53,9 @@ function History() {
         return () => unsubscribe();
     }, []);
 
-    const handleReview = (resultData: any) => {
-        // Navigate to the result page and pass the exact result data that was saved!
-        navigate("/result", { state: { result: resultData } });
+    const handleReview = (item: LoanHistoryItem) => {
+        // Navigate to the result page and pass BOTH the result and the original loan data
+        navigate("/result", { state: { result: item.result, loanData: item } });
     };
 
     return (
@@ -115,7 +115,7 @@ function History() {
                                                 variant="ghost"
                                                 size="sm"
                                                 className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 dark:hover:bg-blue-900/30"
-                                                onClick={() => handleReview(item.result)}
+                                                onClick={() => handleReview(item)}
                                             >
                                                 <Eye className="w-4 h-4 mr-2" />
                                                 Review

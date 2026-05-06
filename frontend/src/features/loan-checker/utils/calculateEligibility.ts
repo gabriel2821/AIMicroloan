@@ -34,11 +34,17 @@ export const calculateEligibility = (data: LoanData) => {
   let status: "Eligible" | "Ineligible" = "Ineligible";
   if (score >= 70) status = "Eligible";
 
+  // AI Insights and Tips (Now handled by Gemini API)
+  const insights: string[] = [];
+  const tips: string[] = [];
+
   return {
     score,
     status,
     dti: dti.toFixed(2),
     disposableIncome: disposableIncome.toFixed(2),
+    insights,
+    tips
   };
 };
 
