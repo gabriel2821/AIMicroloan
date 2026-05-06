@@ -48,8 +48,10 @@ export default function LoanForm() {
         const user = auth.currentUser;
         if (!user) {
             toast.error("You must be logged in to submit a request");
+            setLoading(false)
             return;
         }
+
 
         try {
             const docRef = await addDoc(collection(db, "loanRequests"), {
@@ -66,7 +68,6 @@ export default function LoanForm() {
 
         } catch (e) {
             console.error("Error adding document: ", e);
-        } finally {
             setLoading(false);
         }
     }

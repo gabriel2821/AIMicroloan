@@ -5,6 +5,7 @@ import { db, auth } from "@/config/firebase"
 import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Eye, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 
 // Define the interface for your history items
 interface LoanHistoryItem {
@@ -60,13 +61,14 @@ function History() {
 
     const handleDelete = async (id: string) => {
         if (!confirm("Are you sure you want to delete this application history?")) return;
-        
+
         try {
             await deleteDoc(doc(db, "loanRequests", id));
             setHistory(prev => prev.filter(item => item.id !== id));
+            toast.success("Application history deleted successfully");
         } catch (error) {
             console.error("Error deleting document: ", error);
-            alert("Failed to delete history.");
+            toast.error("Failed to delete history.");
         }
     };
 
