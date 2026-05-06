@@ -1,10 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useEffect, useState } from "react"
-import { getDocs, collection, query, orderBy, where } from "firebase/firestore"
+import { getDocs, collection, query, orderBy, where, deleteDoc, doc } from "firebase/firestore"
 import { db, auth } from "@/config/firebase"
 import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { Eye } from "lucide-react"
+import { Eye, Trash2 } from "lucide-react"
 
 // Define the interface for your history items
 interface LoanHistoryItem {
@@ -56,6 +56,18 @@ function History() {
     const handleReview = (item: LoanHistoryItem) => {
         // Navigate to the result page and pass BOTH the result and the original loan data
         navigate("/result", { state: { result: item.result, loanData: item } });
+    };
+
+    const handleDelete = async (id: string) => {
+        if (!confirm("Are you sure you want to delete this application history?")) return;
+        
+        try {
+            await deleteDoc(doc(db, "loanRequests", id));
+            setHistory(prev => prev.filter(item => item.id !== id));
+        } catch (error) {
+            console.error("Error deleting document: ", error);
+            alert("Failed to delete history.");
+        }
     };
 
     return (
@@ -110,7 +122,7 @@ function History() {
                                         <td className="px-6 py-4">
                                             {score}
                                         </td>
-                                        <td className="px-6 py-4 text-right">
+                                        <td className="px-6 py-4 text-right flex justify-end gap-2">
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
@@ -119,6 +131,14 @@ function History() {
                                             >
                                                 <Eye className="w-4 h-4 mr-2" />
                                                 Review
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/30"
+                                                onClick={() => handleDelete(item.id)}
+                                            >
+                                                <Trash2 className="w-4 h-4" />
                                             </Button>
                                         </td>
                                     </tr>

@@ -20,13 +20,7 @@ export function Header() {
       <SidebarTrigger className="-ml-1" />
       <div className="flex-1"></div>
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-3">
-          <div className="hidden md:flex flex-col items-end">
-            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 pr-12">
-              {user?.displayName || (user?.email ? user.email.split('@')[0] : 'Guest')}
-            </span>
-          </div>
-        </div>
+        {/* Username removed, now located in the sidebar footer */}
       </div>
     </header>
   )

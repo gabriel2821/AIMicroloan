@@ -26,6 +26,7 @@ const INITIAL_STATE: LoanData = {
 export default function LoanForm() {
     const [formData, setFormData] = useState<LoanData>(INITIAL_STATE)
     const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target
@@ -38,6 +39,7 @@ export default function LoanForm() {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
+        setLoading(true);
 
         // 1. Calculate the result first
         const eligibilityResult = getRecommendedBanks(formData);
@@ -64,6 +66,8 @@ export default function LoanForm() {
 
         } catch (e) {
             console.error("Error adding document: ", e);
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -94,6 +98,7 @@ export default function LoanForm() {
                                     value={formData.age}
                                     onChange={handleChange}
                                     placeholder="e.g. 28"
+                                    required
                                     className="h-12 text-base transition-all border-neutral-200 dark:border-neutral-800 focus:border-blue-500 focus:ring-blue-500 shadow-sm"
                                 />
                             </div>
@@ -130,6 +135,7 @@ export default function LoanForm() {
                                     value={formData.monthlyIncome}
                                     onChange={handleChange}
                                     placeholder="e.g. 5000"
+                                    required
                                     className="h-12 text-base transition-all border-neutral-200 dark:border-neutral-800 focus:border-blue-500 focus:ring-blue-500 shadow-sm"
                                 />
                             </div>
@@ -147,6 +153,7 @@ export default function LoanForm() {
                                     value={formData.monthlyExpenses}
                                     onChange={handleChange}
                                     placeholder="e.g. 2000"
+                                    required
                                     className="h-12 text-base transition-all border-neutral-200 dark:border-neutral-800 focus:border-blue-500 focus:ring-blue-500 shadow-sm"
                                 />
                             </div>
@@ -164,6 +171,7 @@ export default function LoanForm() {
                                     value={formData.existingDebts}
                                     onChange={handleChange}
                                     placeholder="e.g. 1500"
+                                    required
                                     className="h-12 text-base transition-all border-neutral-200 dark:border-neutral-800 focus:border-blue-500 focus:ring-blue-500 shadow-sm"
                                 />
                             </div>
@@ -181,6 +189,7 @@ export default function LoanForm() {
                                     value={formData.loanAmountRequested}
                                     onChange={handleChange}
                                     placeholder="e.g. 10000"
+                                    required
                                     className="h-12 text-base transition-all border-neutral-200 dark:border-neutral-800 focus:border-blue-500 focus:ring-blue-500 shadow-sm"
                                 />
                             </div>
@@ -207,15 +216,23 @@ export default function LoanForm() {
                             </Select>
                         </div>
 
-                        <div className="pt-6">
-                            <Button
-                                type="submit"
-                                className="w-full h-14 text-lg font-bold text-white transition-all bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-md hover:shadow-xl hover:-translate-y-1 rounded-xl cursor-pointer"
-                            >
-                                AI Analyst
-                                <Send className="w-5 h-5 ml-2" />
-                            </Button>
-                        </div>
+                        <Button
+                            type="submit"
+                            className="w-full h-14 text-lg font-bold text-white transition-all bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-md hover:shadow-xl hover:-translate-y-1 rounded-xl cursor-pointer"
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                <>
+                                    <span className="animate-pulse">Analyzing...</span>
+                                    <div className="ml-2 h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                </>
+                            ) : (
+                                <>
+                                    AI Analyst
+                                    <Send className="w-5 h-5 ml-2" />
+                                </>
+                            )}
+                        </Button>
                     </form>
                 </CardContent>
             </Card>

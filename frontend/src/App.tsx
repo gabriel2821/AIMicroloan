@@ -9,6 +9,8 @@ import Login from "./features/auth/Login"
 import { Toaster } from "sonner"
 
 
+import { ProtectedRoute } from "./components/ProtectedRoute"
+
 function App() {
   return (
     <TooltipProvider>
@@ -18,10 +20,12 @@ function App() {
         <Route path="/login" element={<Login />} />
 
         {/* Protected Routes (With Sidebar) */}
-        <Route element={<MainLayout />}>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/loanChecker" element={<Home />} />
-          <Route path="/result" element={<Result />} />
+        <Route element={<ProtectedRoute />}>
+          <Route element={<MainLayout />}>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/loanChecker" element={<Home />} />
+            <Route path="/result" element={<Result />} />
+          </Route>
         </Route>
       </Routes>
     </TooltipProvider>

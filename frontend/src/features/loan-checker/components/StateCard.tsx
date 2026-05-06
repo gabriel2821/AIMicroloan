@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useEffect, useState } from "react"
-import { getDocs, collection, query, where } from "firebase/firestore"
+import { getDocs, collection, query, where, onSnapshot } from "firebase/firestore"
 import { db, auth } from "@/config/firebase"
 import { FileText, CheckCircle, XCircle } from "lucide-react"
 
@@ -9,22 +9,15 @@ export default function StateCard() {
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((user) => {
-            if (user) {
-                fetchStats(user.uid);
-            } else {
-                setLoading(false);
-                setStats({ total: 0, eligible: 0, ineligible: 0 });
-            }
-        });
+        let unsubscribeSnapshot: () => void;
 
-        const fetchStats = async (userId: string) => {
-            try {
-                const q = query(
-                    collection(db, 'loanRequests'),
-                    where('userId', '==', userId)
-                );
-                const querySnapshot = await getDocs(q);
+        const subscribeToStats = (userId: string) => {
+            const q = query(
+                collection(db, 'loanRequests'),
+                where('userId', '==', userId)
+            );
+            
+            unsubscribeSnapshot = onSnapshot(q, (querySnapshot) => {
                 let total = 0;
                 let eligible = 0;
                 let ineligible = 0;
@@ -39,14 +32,27 @@ export default function StateCard() {
                 });
 
                 setStats({ total, eligible, ineligible });
-            } catch (error) {
-                console.error("Error fetching stats:", error);
-            } finally {
                 setLoading(false);
-            }
+            }, (error) => {
+                console.error("Error listening to stats:", error);
+                setLoading(false);
+            });
         };
 
-        return () => unsubscribe();
+        const unsubscribeAuth = auth.onAuthStateChanged((user) => {
+            if (user) {
+                subscribeToStats(user.uid);
+            } else {
+                setLoading(false);
+                setStats({ total: 0, eligible: 0, ineligible: 0 });
+                if (unsubscribeSnapshot) unsubscribeSnapshot();
+            }
+        });
+
+        return () => {
+            unsubscribeAuth();
+            if (unsubscribeSnapshot) unsubscribeSnapshot();
+        };
     }, []);
 
     return (

@@ -15,6 +15,9 @@ import { Calculator, LayoutDashboard, LogOut, Settings, User } from "lucide-reac
 import { useLocation, Link } from "react-router-dom"
 import { useNavigate } from "react-router-dom"
 import { logoutUser } from "@/features/auth/utils/utils";
+import { useEffect, useState } from "react";
+import { auth } from "@/config/firebase";
+import { onAuthStateChanged, type User as FirebaseUser } from "firebase/auth";
 
 
 const items = [
@@ -43,9 +46,17 @@ const items = [
 export function AppSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [user, setUser] = useState<FirebaseUser | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const handleLogout = async () => {
-    logoutUser(navigate); // Pass it in!
+    logoutUser(navigate);
   }
 
 
@@ -79,18 +90,27 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="group-data-[collapsible=icon]:hidden p-4">
-        <Button
-          variant="ghost"
-          className="w-full justify-start group-data-[collapsible=icon]:justify-center text-red-500 ..."
-          onClick={handleLogout}
-        >
-          <LogOut className="h-4 w-4 shrink-0" />
-          <span className="group-data-[collapsible=icon]:hidden ml-2">Logout</span>
-        </Button>
-        <div className="text-xs text-slate-500 text-center whitespace-nowrap cursor-pointer">
-          © 2026 Microloan AI
-        </div>
+      <SidebarFooter className="p-4 border-t border-slate-200 dark:border-slate-800">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton 
+              size="lg" 
+              className="w-full justify-start hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400 transition-colors group"
+              onClick={handleLogout}
+            >
+              <User className="h-4 w-4 shrink-0 group-hover:hidden" />
+              <LogOut className="h-4 w-4 shrink-0 hidden group-hover:block" />
+              <div className="flex flex-col items-start text-left overflow-hidden group-data-[collapsible=icon]:hidden ml-2">
+                <span className="text-sm font-semibold truncate w-full group-hover:hidden">
+                  {user?.displayName || (user?.email ? user.email.split('@')[0] : 'Guest')}
+                </span>
+                <span className="text-sm font-semibold truncate w-full hidden group-hover:block">
+                  Logout
+                </span>
+              </div>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
   )
