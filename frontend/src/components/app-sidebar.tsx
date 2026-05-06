@@ -28,16 +28,16 @@ const items = [
     url: "/loanChecker",
     icon: Calculator,
   },
-  {
-    title: "Profile",
-    url: "#",
-    icon: User,
-  },
-  {
-    title: "Settings",
-    url: "#",
-    icon: Settings,
-  },
+  //{
+  //  title: "Profile",
+  //  url: "#",
+  //  icon: User,
+  //},
+  //{
+  //  title: "Settings",
+  //  url: "#",
+  //  icon: Settings,
+  //},
 ]
 
 export function AppSidebar() {
